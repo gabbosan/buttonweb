@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
 import { catalogo } from './catalogo';
+import { useNotification } from './useNotification';
 import io from 'socket.io-client';
 
 const defaultUrl = window.location.hostname === 'localhost'
@@ -20,18 +21,20 @@ function AppComprador() {
     document.title = 'BUTTON - CATÁLOGO';
   }, []);
 
+  const { toasts, notificar } = useNotification();
+
   const [selecoes, setSelecoes] = useState({});
   const [etapa, setEtapa] = useState('catalogo');
   const [resumo, setResumo] = useState(null);
   const [mensagens, setMensagens] = useState([]);
-  const [resposta, setResposta] = useState('');
-  const [devolverResposta, setDevolverResposta] = useState(false);
-  const [respostaAtiva, setRespostaAtiva] = useState(false);
+  const [mensagemTexto, setMensagemTexto] = useState('');
   const messagesRef = useRef(null);
 
   useEffect(() => {
-    messagesRef.current?.scrollIntoView({ block: 'end' });
-  }, [mensagens, etapa, resumo]);
+    if (etapa === 'aguardando') {
+      messagesRef.current?.scrollIntoView({ block: 'end' });
+    }
+  }, [mensagens, etapa]);
 
   const handleSelect = (produto, tipo, quantidade) => {
     setSelecoes((prev) => ({
@@ -86,29 +89,31 @@ function AppComprador() {
   };
 
   const handleConfirmar = () => {
+    if (!resumo || !resumo.itens || resumo.itens.length === 0) return;
     socket.emit('novo_pedido', resumo);
-    setMensagens((prev) => [...prev, { from: 'pedir', text: 'Pedido enviado para fornecedor.' }]);
     setEtapa('aguardando');
   };
 
-  const handleEnviarResposta = () => {
-    const texto = resposta.trim();
-    if (!texto || !devolverResposta) return;
+  const handleEnviarMensagem = () => {
+    const texto = (mensagemTexto || '').trim();
+    if (!texto) return;
     socket.emit('mensagem_comprador', texto);
-    setMensagens((prev) => [...prev, { from: 'comprador', text: texto }]);
-    setResposta('');
-    setDevolverResposta(false);
-    setRespostaAtiva(false);
+    setMensagens((prev) => [...prev, { from: 'comprador', text: texto, ts: Date.now(), kind: 'chat' }]);
+    setMensagemTexto('');
   };
 
   useEffect(() => {
     socket.on('mensagem_fornecedor', (msg) => {
       const texto = typeof msg === 'string' ? msg : msg.texto;
-      setMensagens((prev) => [...prev, { from: 'fornecedor', text: texto }]);
-      setRespostaAtiva(typeof msg !== 'string' && msg.requerResposta === true);
+      const kind = typeof msg === 'string' ? 'chat' : (msg.tipo || 'chat');
+      setMensagens((prev) => [...prev, { from: 'fornecedor', text: texto, ts: Date.now(), kind }]);
+      notificar();
     });
     return () => { socket.off('mensagem_fornecedor'); };
-  }, []);
+  }, [notificar]);
+
+  const mensagensProntas = mensagens.filter(m => m.kind === 'pronta');
+  const mensagensChat = mensagens.filter(m => m.kind === 'chat');
 
   return (
     <div className="pedir-container">
@@ -120,7 +125,7 @@ function AppComprador() {
       <div className="pedir-messages">
         {etapa === 'catalogo' && (
           <>
-            <div className="message bot"><b>Olá!</b> Selecione seu pedido:</div>
+            <div className="message bot"><b>Olá!</b> <p>Selecione seu pedido:</p> </div>
             {catalogo.map((prod) => (
               <div key={prod.nome} className="catalogo-produto">
                 <b>{prod.nome.toUpperCase()}</b>
@@ -129,12 +134,11 @@ function AppComprador() {
                     <div>
                       <div>{op.modelo ? `${op.modelo} • ` : ''}{op.tamanho} • {op.cor || ''}</div>
                       <div style={{ fontWeight: 'bold' }}>{op.valorFormatado || (parseValor(op) ? `R$ ${parseValor(op).toFixed(2).replace('.', ',')}` : '')}</div>
-                      <div style={{ color: '#666' }}>{padUnidade(op.unidade)}</div>
                     </div>
 
-                    <div style={{ height: 8 }} />
-                    <div className="radio-group" style={{ marginBottom: 8 }}>
-                      {[1,2,3].map(qtd => (
+                    <div style={{ height: 6 }} />
+                    <div className="radio-group" style={{ marginBottom: 4, gap: 6 }}>
+                      {[1, 2, 3].map(qtd => (
                         <label key={qtd} className="radio-label">
                           <input
                             type="radio"
@@ -169,42 +173,87 @@ function AppComprador() {
               ))}
             </div>
             <div><b>Total: R$ {resumo?.total.toFixed(2).replace('.', ',')}</b></div>
-            <button className="enviar-btn" onClick={handleConfirmar} style={{ marginTop: 16, marginRight: 8 }}>CONFIRMAR</button>
+            <button className="enviar-btn" onClick={handleConfirmar} style={{ marginTop: 16, marginRight: 8 }}>
+              CONFIRMAR
+            </button>
           </div>
         )}
 
         {etapa === 'aguardando' && (
-          <div className="message bot">
-            <b>Pedido enviado ao fornecedor.</b><br/>Aguarde a resposta.
-          </div>
+          <>
+            <div className="banner-destaque banner-laranja">Pedido Enviado!</div>
+
+            {mensagensProntas.length > 0 && (
+              <div className="prontas-enviadas">
+                {mensagensProntas.map((msg, idx) => (
+                  <div key={idx} className="banner-destaque banner-azul" style={{width: '100%'}}>
+                    {msg.text}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {mensagensChat.length > 0 && (
+              <div className="chat-section">
+                {mensagensChat.map((msg, idx) => (
+                  <div
+                    key={idx}
+                    className={`message chat-bolha chat-bolha-wrap ${msg.from === 'comprador' ? 'user' : 'fornecedor'}`}
+                  >
+                    {msg.ts && <div className="msg-ts-top">{new Date(msg.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>}
+                    <div className="msg-text-bold">{msg.text}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
 
-        {mensagens.map((msg, idx) => (
-          <div key={idx} className={`message ${msg.from === 'fornecedor' ? 'fornecedor' : 'user'}`}>
-            {msg.from === 'fornecedor' && <b>Resposta da loja</b>}
-            {msg.from === 'fornecedor' && <br />}
-            {msg.text}
-          </div>
-        ))}
         <div ref={messagesRef} />
       </div>
-      {respostaAtiva && (
-        <div className="resposta-comprador">
-          <label>
-            <input
-              type="checkbox"
-              checked={devolverResposta}
-              onChange={(event) => setDevolverResposta(event.target.checked)}
-            />
-            Devolver resposta ao lojista
-          </label>
+
+      {etapa === 'aguardando' && (
+       <div className="receber-composer">
+       <div className="composer composer-simples" style={{ marginTop: 12 }}>
           <input
-            value={resposta}
-            onChange={(event) => setResposta(event.target.value)}
-            onKeyDown={(event) => event.key === 'Enter' && handleEnviarResposta()}
-            placeholder="Responder à loja"
+            className="composer-input"
+            value={mensagemTexto}
+            onChange={(e) => setMensagemTexto(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleEnviarMensagem()}
+            placeholder="Escreva uma mensagem..."
           />
-          <button type="button" onClick={handleEnviarResposta} disabled={!devolverResposta}>ENVIAR</button>
+          <button className="send-arrow-btn laranja" onClick={handleEnviarMensagem} disabled={!mensagemTexto.trim()} aria-label="Enviar">➤</button>
+        </div>
+        </div>
+      )}
+
+      {/* Toast de notificação */}
+      {toasts.length > 0 && (
+        <div style={{
+          position: 'fixed',
+          top: 12,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 9999,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+          alignItems: 'center'
+        }}>
+          {toasts.map(t => (
+            <div key={t.id} style={{
+              background: 'linear-gradient(135deg, #ff0000 0%, #ffe600 100%)',
+              color: '#fff',
+              padding: '10px 24px',
+              borderRadius: 8,
+              fontWeight: 'bold',
+              fontSize: 14,
+              boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+              animation: 'fadeInDown 0.3s ease'
+            }}>
+              Mensagem Recebida
+            </div>
+          ))}
         </div>
       )}
     </div>

@@ -1,0 +1,9 @@
+version: 3
+agent:
+  authtoken: 3DQ1DPwhGAOS4wAsKwfptgVZEXg_5Cmbsmbku1VxYyKAVCj2q
+endpoints:
+  - name: your_endpoint_name
+    url: https://unify-creamer-draw.ngrok-free.dev
+    pooling_enabled: true
+    upstream:
+      url: "localhost:3000"

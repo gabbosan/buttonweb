@@ -26,8 +26,8 @@ function App() {
       link.href = href;
     };
 
-    const fornecedorIcon = '/img/favicon.ico';
-    const compradorIcon = '/img/favicon.ico';
+    const fornecedorIcon = '/img/favicon.png';
+    const compradorIcon = '/img/favicon.png';
 
     if (etapa === 'receber') {
       setFavicon(fornecedorIcon);
@@ -41,7 +41,7 @@ function App() {
     try {
       const link = document.querySelector("link[rel~='icon']") || document.createElement('link');
       link.rel = 'icon';
-      link.href = '/img/favicon.ico';
+      link.href = '/img/favicon.png';
       if (!document.head.contains(link)) document.head.appendChild(link);
     } catch (e) {}
   }, []);
@@ -191,7 +191,7 @@ function App() {
               <div key={msg.titulo} style={{marginBottom:8}}>
                 <button className="enviar-btn" style={{fontSize:14,padding:'6px 12px'}}
                   onClick={() => handleMensagemLojista(msg)}>{msg.titulo}</button>
-                {msg.campos && msg.campos.map(campo => (
+                {msg.campos && msg.campos.filter(c => c !== 'valor').map(campo => (
                   <input
                     key={campo}
                     placeholder={campo}

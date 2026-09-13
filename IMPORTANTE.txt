@@ -1,0 +1,36 @@
+cd C:\Users\HAYDEE\ReactN\BUTTON\button\backend
+npx nodemon --verbose src/server.js
+node src/server.js   
+
+
+
+
+cd C:\Users\HAYDEE\ReactN\BUTTON\button\frontend-web
+npm start
+npm run build 
+
+
+
+cd C:\Users\HAYDEE\ReactN\BUTTON
+npx ngrok http 3000   
+ngrok http 3000
+ngrok http 3000 --url https://unify-creamer-draw.ngrok-free.dev
+
+
+npx kill-port 3000
+npx kill-port 3001
+
+
+
+
+
+
+
+cd C:\Users\HAYDEE\ReactN\BUTTON\button\backend
+node src/server.js   
+
+cd C:\Users\HAYDEE\ReactN\BUTTON\button\frontend-web
+npm start
+
+cd C:\Users\HAYDEE\ReactN\BUTTON
+ngrok http 3000 --url https://unify-creamer-draw.ngrok-free.dev
