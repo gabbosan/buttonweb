@@ -9,7 +9,7 @@ const defaultUrl = window.location.hostname === 'localhost'
   : `${window.location.protocol}//${window.location.hostname}${window.location.port ? `:${window.location.port}` : ''}`;
 const socketUrl = process.env.REACT_APP_SOCKET_URL || process.env.REACT_APP_API_URL || defaultUrl;
 const socket = io(socketUrl, { transports: ['websocket', 'polling'] });
-const SENHA_FORNECEDOR = process.env.REACT_APP_FORNECEDOR_PASSWORD || '1234';
+const SENHA_FORNECEDOR = 'rumJux-3fezm';
 
 function AppFornecedor() {
   useEffect(() => {
@@ -90,7 +90,7 @@ function AppFornecedor() {
   };
 
   const handleAcesso = () => {
-    if (senha === SENHA_FORNECEDOR) {
+    if ((senha || '').trim() === SENHA_FORNECEDOR) {
       setAcessoLiberado(true);
       setSenha('');
       return;
@@ -108,7 +108,7 @@ function AppFornecedor() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#111827'
+        background: '#0f172a'
       }}>
         <div style={{
           background: '#fff',
