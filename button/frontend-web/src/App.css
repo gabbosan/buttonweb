@@ -349,7 +349,7 @@ body.receber {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .receber-container.receber .radio-custom {
-  border: 2px solid #003366;
+  border: 2px solid #a1b7ce;
 }
 .receber-container.receber .radio-label input[type="radio"]:checked + .radio-custom {
   background: linear-gradient(135deg, #003366 0%, #00cfff 100%);
