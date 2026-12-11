@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
-import { mensagensLojista } from './mensagensReceber';
 import { useNotification } from './useNotification';
 import io from 'socket.io-client';
 
@@ -27,7 +26,6 @@ function AppFornecedor() {
   const [acessoLiberado, setAcessoLiberado] = useState(false);
   const [senha, setSenha] = useState('');
   const [pedidos, setPedidos] = useState([]);
-  const [camposMsg, setCamposMsg] = useState({});
   const [mensagens, setMensagens] = useState([]);
   const [mensagemTexto, setMensagemTexto] = useState('');
   const [orderInputs, setOrderInputs] = useState({});
@@ -87,28 +85,6 @@ function AppFornecedor() {
     setOrderField(id, 'chatText', '');
   };
 
-  const handleMensagemLojista = (msg) => {
-    let texto = msg.texto;
-    const lastPedido = pedidos && pedidos.length ? pedidos[pedidos.length - 1] : null;
-    if (msg.campos && msg.campos.length) {
-      for (const campo of msg.campos) {
-        let valor = (camposMsg[campo] || '').toString();
-        if (campo === 'valor') {
-          valor = valor.replace(/^\s*(?:valor\s+total|total|valor)\s*:\s*/i, '').replace(/^R\$\s*/i, '');
-          if (!valor && lastPedido) valor = String(Number(lastPedido.total) || 0);
-        }
-        if (!valor) return;
-        if (campo === 'valor') {
-          const num = Number(String(valor).replace(/\./g, '').replace(',', '.')) || 0;
-          valor = `R$ ${num.toFixed(2).replace('.', ',')}`;
-        }
-        texto = texto.replace(`{${campo}}`, valor);
-      }
-    }
-    socket.emit('mensagem_fornecedor', { texto, requerResposta: Boolean(msg.requerResposta), tipo: 'pronta' });
-    setMensagens((prev) => [...prev, { from: 'fornecedor', text: texto, ts: Date.now(), kind: 'pronta' }]);
-  };
-
   const handleEnviarMensagem = () => {
     const texto = (mensagemTexto || '').trim();
     if (!texto) return;
@@ -126,7 +102,6 @@ function AppFornecedor() {
     setSenha('');
   };
 
-  const mensagensProntas = mensagens.filter(m => m.kind === 'pronta');
   const mensagensChat = mensagens.filter(m => m.kind === 'chat');
 
   if (!acessoLiberado) {
@@ -240,37 +215,6 @@ function AppFornecedor() {
             </div>
           </div>
         ))}
-
-        <div className="quadro-prontas">
-          <b style={{ color: '#222', display: 'block', marginBottom: 10 }}>Mensagens prontas:</b>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {mensagensLojista.map((m) => (
-              <div key={m.titulo} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <button className="receber-btn" style={{ fontSize: 14, padding: '6px 12px' }} onClick={() => handleMensagemLojista(m)}>{m.titulo}</button>
-                {m.campos && m.campos.filter(c => c !== 'valor').map(campo => (
-                  <input
-                    key={campo + '_' + m.titulo}
-                    name={campo}
-                    placeholder={campo}
-                    style={{ padding: '6px 8px', fontSize: 14 }}
-                    value={camposMsg[campo] || ''}
-                    onChange={e => setCamposMsg({ ...camposMsg, [campo]: e.target.value })}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {mensagensProntas.length > 0 && (
-            <div className="prontas-enviadas">
-              {mensagensProntas.map((msg, idx) => (
-                <div key={idx} className="banner-destaque banner-azul" style={{width: '100%'}}>
-                  {msg.text}
-                </div>
-              ))}
-            </div>
-        )}
 
         {mensagensChat.length > 0 && (
           <div className="chat-section">
