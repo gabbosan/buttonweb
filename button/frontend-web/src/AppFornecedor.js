@@ -202,7 +202,7 @@ function AppFornecedor() {
               className={`banner-destaque pedido-banner ${isStandby ? 'banner-standby' : 'banner-laranja'}`}
               onClick={() => setOrderState((prev) => ({ ...prev, [pedido.id]: { ...prev[pedido.id], collapsed: !prev[pedido.id]?.collapsed } }))}
             >
-              <span>Pedido Recebido! <span style={{ opacity: 0.9 }}>#{idx + 1}</span></span>
+              <span>Pedido Recebido! <span style={{ opacity: 0.9 }}>#{pedido.codigo || idx + 1}</span></span>
               <span style={{ fontSize: 14 }}>{isCollapsed ? '▸' : '▾'}</span>
             </div>
             {!isCollapsed && (
@@ -219,6 +219,7 @@ function AppFornecedor() {
               <div><b>Total: R$ {Number(pedido.total).toFixed(2).replace('.', ',')}</b></div>
             </div>
 
+            <div className="pedido-chat">
             {pedido.mensagens.length > 0 && (
               <div className="chat-section">
                 {pedido.mensagens.map((msg, i) => (
@@ -244,6 +245,7 @@ function AppFornecedor() {
                 disabled={!getOrderInput(pedido.id).chatText.trim()}
                 aria-label="Enviar mensagem do pedido"
               >➤</button>
+            </div>
             </div>
             </>
             )}
