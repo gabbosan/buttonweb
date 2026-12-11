@@ -152,7 +152,7 @@ body.receber {
 
 /* ===== Cartão do pedido (contorno, recolher e standby) ===== */
 .pedido-card {
-  border: 2px solid #003366;
+  border: none;
   background: linear-gradient(135deg, #003366 0%, #00cfff 100%);
   border-radius: 10px;
   padding: 10px;
