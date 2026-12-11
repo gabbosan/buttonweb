@@ -30,6 +30,7 @@ function AppFornecedor() {
   const [camposMsg, setCamposMsg] = useState({});
   const [mensagens, setMensagens] = useState([]);
   const [mensagemTexto, setMensagemTexto] = useState('');
+  const [orderInputs, setOrderInputs] = useState({});
   const messagesRef = useRef(null);
 
   useEffect(() => {
@@ -38,7 +39,8 @@ function AppFornecedor() {
 
   useEffect(() => {
     socket.on('novo_pedido', (pedido) => {
-      setPedidos((prev) => [...prev, pedido]);
+      const p = pedido && pedido.id ? pedido : { ...pedido, id: `PED-${Date.now()}-${Math.floor(Math.random() * 1000)}` };
+      setPedidos((prev) => [...prev, { ...p, mensagens: [] }]);
       notificar();
     });
     return () => { socket.off('novo_pedido'); };
@@ -46,8 +48,18 @@ function AppFornecedor() {
 
   useEffect(() => {
     socket.on('mensagem_comprador', (msg) => {
-      const text = typeof msg === 'string' ? msg : (msg.text || msg.texto || String(msg));
-      setMensagens((prev) => [...prev, { from: 'comprador', text, ts: Date.now(), kind: 'chat' }]);
+      const payload = typeof msg === 'string' ? { text: msg } : msg;
+      const text = payload.text || payload.texto || String(payload);
+      const pedidoId = payload.pedidoId;
+      if (pedidoId) {
+        setPedidos((prev) => prev.map((p) =>
+          p.id === pedidoId
+            ? { ...p, mensagens: [...p.mensagens, { from: 'comprador', text, ts: Date.now(), kind: 'chat' }] }
+            : p
+        ));
+      } else {
+        setMensagens((prev) => [...prev, { from: 'comprador', text, ts: Date.now(), kind: 'chat' }]);
+      }
       notificar();
       try {
         const link = document.querySelector("link[rel~='icon']") || document.createElement('link');
@@ -58,6 +70,22 @@ function AppFornecedor() {
     });
     return () => { socket.off('mensagem_comprador'); };
   }, [notificar]);
+
+  const getOrderInput = (id) => orderInputs[id] || { chatText: '' };
+
+  const setOrderField = (id, field, value) => {
+    setOrderInputs((prev) => ({ ...prev, [id]: { ...getOrderInput(id), [field]: value } }));
+  };
+
+  const sendOrderChat = (id) => {
+    const texto = (getOrderInput(id).chatText || '').trim();
+    if (!texto) return;
+    socket.emit('mensagem_fornecedor', { texto, requerResposta: false, tipo: 'chat', pedidoId: id });
+    setPedidos((prev) => prev.map((p) =>
+      p.id === id ? { ...p, mensagens: [...p.mensagens, { from: 'fornecedor', text: texto, ts: Date.now(), kind: 'chat' }] } : p
+    ));
+    setOrderField(id, 'chatText', '');
+  };
 
   const handleMensagemLojista = (msg) => {
     let texto = msg.texto;
@@ -168,7 +196,7 @@ function AppFornecedor() {
           <div className="caixa-pedido-dados">Nenhum pedido ainda.</div>
         )}
         {pedidos.map((pedido, idx) => (
-          <div key={idx} style={{ marginBottom: 22 }}>
+          <div key={pedido.id} style={{ marginBottom: 22 }}>
             <div className="banner-destaque banner-laranja">
               Pedido Recebido! <span style={{ opacity: 0.9 }}>#{idx + 1}</span>
             </div>
@@ -182,6 +210,33 @@ function AppFornecedor() {
                 </div>
               ))}
               <div><b>Total: R$ {Number(pedido.total).toFixed(2).replace('.', ',')}</b></div>
+            </div>
+
+            {pedido.mensagens.length > 0 && (
+              <div className="chat-section">
+                {pedido.mensagens.map((msg, i) => (
+                  <div key={i} className={`message chat-bolha chat-bolha-wrap ${msg.from === 'fornecedor' ? 'user' : 'fornecedor'}`}>
+                    {msg.ts && <div className="msg-ts-top">{new Date(msg.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>}
+                    <div className="msg-text-bold">{msg.text}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="composer composer-simples" style={{ marginTop: 8 }}>
+              <input
+                className="composer-input"
+                value={getOrderInput(pedido.id).chatText}
+                onChange={(e) => setOrderField(pedido.id, 'chatText', e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && sendOrderChat(pedido.id)}
+                placeholder="Escreva no chat do pedido..."
+              />
+              <button
+                className="send-arrow-btn azul"
+                onClick={() => sendOrderChat(pedido.id)}
+                disabled={!getOrderInput(pedido.id).chatText.trim()}
+                aria-label="Enviar mensagem do pedido"
+              >➤</button>
             </div>
           </div>
         ))}

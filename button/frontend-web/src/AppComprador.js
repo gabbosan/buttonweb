@@ -28,6 +28,7 @@ function AppComprador() {
   const [resumo, setResumo] = useState(null);
   const [mensagens, setMensagens] = useState([]);
   const [mensagemTexto, setMensagemTexto] = useState('');
+  const [activeOrderId, setActiveOrderId] = useState(null);
   const messagesRef = useRef(null);
 
   useEffect(() => {
@@ -90,27 +91,31 @@ function AppComprador() {
 
   const handleConfirmar = () => {
     if (!resumo || !resumo.itens || resumo.itens.length === 0) return;
-    socket.emit('novo_pedido', resumo);
+    const orderId = `PED-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    setActiveOrderId(orderId);
+    socket.emit('novo_pedido', { ...resumo, id: orderId, ts: Date.now() });
     setEtapa('aguardando');
   };
 
   const handleEnviarMensagem = () => {
     const texto = (mensagemTexto || '').trim();
-    if (!texto) return;
-    socket.emit('mensagem_comprador', texto);
+    if (!texto || !activeOrderId) return;
+    socket.emit('mensagem_comprador', { texto, tipo: 'chat', pedidoId: activeOrderId });
     setMensagens((prev) => [...prev, { from: 'comprador', text: texto, ts: Date.now(), kind: 'chat' }]);
     setMensagemTexto('');
   };
 
   useEffect(() => {
     socket.on('mensagem_fornecedor', (msg) => {
+      const pedidoId = msg && msg.pedidoId;
+      if (pedidoId && pedidoId !== activeOrderId) return;
       const texto = typeof msg === 'string' ? msg : msg.texto;
       const kind = typeof msg === 'string' ? 'chat' : (msg.tipo || 'chat');
       setMensagens((prev) => [...prev, { from: 'fornecedor', text: texto, ts: Date.now(), kind }]);
       notificar();
     });
     return () => { socket.off('mensagem_fornecedor'); };
-  }, [notificar]);
+  }, [notificar, activeOrderId]);
 
   const mensagensProntas = mensagens.filter(m => m.kind === 'pronta');
   const mensagensChat = mensagens.filter(m => m.kind === 'chat');

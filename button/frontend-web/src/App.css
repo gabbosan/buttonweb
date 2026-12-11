@@ -50,6 +50,7 @@ body.receber {
   background: #fffbe6;
   display: flex;
   flex-direction: column;
+  border-radius: 0 0 10px 10px;
 }
 .receber-messages.painel-branco {
   background: #fff;
@@ -359,6 +360,10 @@ body.receber {
   .receber-container,
   .pedir-container {
     max-width: 100vw;
+    border-radius: 0;
+  }
+  .receber-messages,
+  .pedir-messages {
     border-radius: 0;
   }
 }
