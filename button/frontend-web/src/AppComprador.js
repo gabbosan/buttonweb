@@ -92,8 +92,10 @@ function AppComprador() {
   const handleConfirmar = () => {
     if (!resumo || !resumo.itens || resumo.itens.length === 0) return;
     const orderId = `PED-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const codigo = Math.random().toString(36).slice(2, 6).toUpperCase();
     setActiveOrderId(orderId);
-    socket.emit('novo_pedido', { ...resumo, id: orderId, ts: Date.now() });
+    setResumo((prev) => ({ ...prev, codigo }));
+    socket.emit('novo_pedido', { ...resumo, id: orderId, codigo, ts: Date.now() });
     setEtapa('aguardando');
   };
 
@@ -186,7 +188,19 @@ function AppComprador() {
 
         {etapa === 'aguardando' && (
           <>
-            <div className="banner-destaque banner-laranja">Pedido Enviado!</div>
+            <div className="banner-destaque banner-laranja">Pedido Enviado! <span style={{ opacity: 0.9 }}>#{resumo?.codigo}</span></div>
+
+            <div className="caixa-pedido-dados" style={{ marginBottom: 14 }}>
+              {resumo?.itens.map((item, idx) => (
+                <div key={idx} style={{ paddingLeft: 4, marginBottom: 8 }}>
+                  {item.produtoNome}<br/>
+                  {item.modelo && <>{item.modelo} • </>}{item.tamanho} • {item.cor}<br/>
+                  {item.quantidade}x {item.valorFormatado || `R$ ${item.valor.toFixed(2).replace('.', ',')}`}<br/>
+                  <b>R$ {item.subtotal.toFixed(2).replace('.', ',')}</b>
+                </div>
+              ))}
+              <div><b>Total: R$ {resumo?.total.toFixed(2).replace('.', ',')}</b></div>
+            </div>
 
             {mensagensProntas.length > 0 && (
               <div className="prontas-enviadas">
