@@ -145,6 +145,26 @@ body.receber {
 .banner-azul {
   background: linear-gradient(135deg, #003366 0%, #00cfff 100%);
 }
+.banner-standby {
+  background: linear-gradient(135deg, #4a4a4a 0%, #6a6a6a 100%);
+  opacity: 0.85;
+}
+
+/* ===== Cartão do pedido (contorno, recolher e standby) ===== */
+.pedido-card {
+  border: 2px solid #003366;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+.pedido-banner {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .caixa-pedido-dados {
   background: #fff;
   color: #222;
@@ -245,6 +265,7 @@ body.receber {
   color: rgba(1, 1, 1, 0.35);
 }
 .receber-composer .composer-input,
+.receber-messages .composer-input,
 .pedir-container .composer-input {
   background: #fff !important;
   color: #222 !important;

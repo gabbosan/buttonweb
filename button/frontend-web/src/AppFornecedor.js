@@ -9,6 +9,7 @@ const defaultUrl = window.location.hostname === 'localhost'
 const socketUrl = process.env.REACT_APP_SOCKET_URL || process.env.REACT_APP_API_URL || defaultUrl;
 const socket = io(socketUrl, { transports: ['websocket', 'polling'] });
 const SENHA_FORNECEDOR = 'rumJux-3fezm';
+const STANDBY_MS = 5 * 60 * 1000;
 
 function AppFornecedor() {
   useEffect(() => {
@@ -29,6 +30,7 @@ function AppFornecedor() {
   const [mensagens, setMensagens] = useState([]);
   const [mensagemTexto, setMensagemTexto] = useState('');
   const [orderInputs, setOrderInputs] = useState({});
+  const [orderState, setOrderState] = useState({});
   const messagesRef = useRef(null);
 
   useEffect(() => {
@@ -36,9 +38,27 @@ function AppFornecedor() {
   }, [mensagens]);
 
   useEffect(() => {
+    const interval = setInterval(() => {
+      const now = Date.now();
+      setOrderState((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((id) => {
+          const s = next[id];
+          if (!s.standby && now - (s.lastActivity || 0) > STANDBY_MS) {
+            next[id] = { ...s, standby: true };
+          }
+        });
+        return next;
+      });
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
     socket.on('novo_pedido', (pedido) => {
       const p = pedido && pedido.id ? pedido : { ...pedido, id: `PED-${Date.now()}-${Math.floor(Math.random() * 1000)}` };
       setPedidos((prev) => [...prev, { ...p, mensagens: [] }]);
+      setOrderState((prev) => ({ ...prev, [p.id]: { collapsed: false, standby: false, lastActivity: Date.now() } }));
       notificar();
     });
     return () => { socket.off('novo_pedido'); };
@@ -55,6 +75,7 @@ function AppFornecedor() {
             ? { ...p, mensagens: [...p.mensagens, { from: 'comprador', text, ts: Date.now(), kind: 'chat' }] }
             : p
         ));
+        setOrderState((prev) => ({ ...prev, [pedidoId]: { ...prev[pedidoId], standby: false, lastActivity: Date.now() } }));
       } else {
         setMensagens((prev) => [...prev, { from: 'comprador', text, ts: Date.now(), kind: 'chat' }]);
       }
@@ -83,6 +104,7 @@ function AppFornecedor() {
       p.id === id ? { ...p, mensagens: [...p.mensagens, { from: 'fornecedor', text: texto, ts: Date.now(), kind: 'chat' }] } : p
     ));
     setOrderField(id, 'chatText', '');
+    setOrderState((prev) => ({ ...prev, [id]: { ...prev[id], standby: false, lastActivity: Date.now() } }));
   };
 
   const handleEnviarMensagem = () => {
@@ -170,11 +192,21 @@ function AppFornecedor() {
         {pedidos.length === 0 && (
           <div className="caixa-pedido-dados">Nenhum pedido ainda.</div>
         )}
-        {pedidos.map((pedido, idx) => (
-          <div key={pedido.id} style={{ marginBottom: 22 }}>
-            <div className="banner-destaque banner-laranja">
-              Pedido Recebido! <span style={{ opacity: 0.9 }}>#{idx + 1}</span>
+        {pedidos.map((pedido, idx) => {
+          const st = orderState[pedido.id] || { collapsed: false, standby: false };
+          const isCollapsed = Boolean(st.collapsed);
+          const isStandby = Boolean(st.standby);
+          return (
+          <div key={pedido.id} className="pedido-card">
+            <div
+              className={`banner-destaque pedido-banner ${isStandby ? 'banner-standby' : 'banner-laranja'}`}
+              onClick={() => setOrderState((prev) => ({ ...prev, [pedido.id]: { ...prev[pedido.id], collapsed: !prev[pedido.id]?.collapsed } }))}
+            >
+              <span>Pedido Recebido! <span style={{ opacity: 0.9 }}>#{idx + 1}</span></span>
+              <span style={{ fontSize: 14 }}>{isCollapsed ? '▸' : '▾'}</span>
             </div>
+            {!isCollapsed && (
+            <>
             <div className="caixa-pedido-dados">
               {pedido.itens.map((item, i) => (
                 <div key={i} style={{ paddingLeft: 4, marginBottom: 10 }}>
@@ -213,8 +245,11 @@ function AppFornecedor() {
                 aria-label="Enviar mensagem do pedido"
               >➤</button>
             </div>
+            </>
+            )}
           </div>
-        ))}
+          );
+        })}
 
         {mensagensChat.length > 0 && (
           <div className="chat-section">
