@@ -22,6 +22,20 @@ function AppFornecedor() {
     document.title = 'FORNECEDOR - PEDIDOS';
   }, []);
 
+  useEffect(() => {
+    const setHeadLink = (rel, href) => {
+      let link = document.querySelector(`link[rel='${rel}']`);
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = rel;
+        document.head.appendChild(link);
+      }
+      link.href = href;
+    };
+    setHeadLink('icon', '/img/blue-favicon.png');
+    setHeadLink('apple-touch-icon', '/img/blue-apple-touch-icon.png');
+  }, []);
+
   const { toasts, notificar } = useNotification();
 
   const [acessoLiberado, setAcessoLiberado] = useState(false);
@@ -83,7 +97,7 @@ function AppFornecedor() {
       try {
         const link = document.querySelector("link[rel~='icon']") || document.createElement('link');
         link.rel = 'icon';
-        link.href = '/img/favicon.ico';
+        link.href = '/img/blue-favicon.png';
         if (!document.head.contains(link)) document.head.appendChild(link);
       } catch (e) {}
     });
@@ -133,14 +147,14 @@ function AppFornecedor() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#0f172a'
+        background: 'var(--login-fundo)'
       }}>
         <div style={{
-          background: '#fff',
+          background: 'var(--branco)',
           borderRadius: 12,
           padding: 16,
           width: 'min(90vw, 320px)',
-          boxShadow: '0 10px 25px rgba(0,0,0,0.18)'
+          boxShadow: 'var(--sombra-login)'
         }}>
           <input
             type="password"
@@ -152,7 +166,7 @@ function AppFornecedor() {
             style={{
               width: '100%',
               boxSizing: 'border-box',
-              border: '1px solid #d1d5db',
+              border: '1px solid var(--login-borda-campo)',
               borderRadius: 8,
               padding: '12px 10px',
               fontSize: 16,
@@ -167,8 +181,8 @@ function AppFornecedor() {
               marginTop: 10,
               border: 'none',
               borderRadius: 8,
-              background: '#2563eb',
-              color: '#fff',
+              background: 'var(--login-botao)',
+              color: 'var(--branco)',
               padding: '10px 14px',
               fontSize: 16,
               cursor: 'pointer'
@@ -294,13 +308,13 @@ function AppFornecedor() {
         }}>
           {toasts.map(t => (
             <div key={t.id} style={{
-              background: 'linear-gradient(135deg, #003366 0%, #00cfff 100%)',
-              color: '#fff',
+              background: 'var(--gradiente-receber)',
+              color: 'var(--branco)',
               padding: '10px 24px',
               borderRadius: 8,
               fontWeight: 'bold',
               fontSize: 14,
-              boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+              boxShadow: 'var(--sombra-notificacao)',
               animation: 'fadeInDown 0.3s ease'
             }}>
               Mensagem Recebida

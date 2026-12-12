@@ -261,13 +261,13 @@ function AppComprador() {
         }}>
           {toasts.map(t => (
             <div key={t.id} style={{
-              background: 'linear-gradient(135deg, #ff0000 0%, #ffe600 100%)',
-              color: '#fff',
+              background: 'var(--gradiente-pedir)',
+              color: 'var(--branco)',
               padding: '10px 24px',
               borderRadius: 8,
               fontWeight: 'bold',
               fontSize: 14,
-              boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+              boxShadow: 'var(--sombra-notificacao)',
               animation: 'fadeInDown 0.3s ease'
             }}>
               Mensagem Recebida

@@ -138,7 +138,7 @@ function App() {
                     <div>
                       <div>{op.modelo ? `${op.modelo} • ` : ''}{op.tamanho} • {op.cor || ''}</div>
                       <div style={{ fontWeight: 'bold' }}>{op.valorFormatado || (parseValor(op) ? `R$ ${parseValor(op).toFixed(2).replace('.', ',')}` : '')}</div>
-                      <div style={{ color: '#666' }}>{padUnidade(op.unidade)}</div>
+                      <div style={{ color: 'var(--texto-secundario)' }}>{padUnidade(op.unidade)}</div>
                     </div>
                     <div className="radio-group">
                       {[1,2,3].map(qtd => (
@@ -184,7 +184,7 @@ function App() {
           </div>
         )}
         {etapa === 'receber' && (
-          <div className="message bot" style={{background:'#f7f7f7'}}>
+          <div className="message bot" style={{background:'var(--fundo-mensagem-bot)'}}>
             <b>Painel do Lojista</b>
             <div style={{margin:'10px 0'}}>Mensagens prontas:</div>
             {mensagensLojista.map((msg, idx) => (
@@ -203,7 +203,7 @@ function App() {
               </div>
             ))}
             {mensagemLojista && (
-              <div style={{marginTop:12,padding:8,background:'#fff',borderRadius:6,border:'1px solid #eee'}}>
+              <div style={{marginTop:12,padding:8,background:'var(--branco)',borderRadius:6,border:'1px solid var(--borda-suave)'}}>
                 <b>Mensagem para pedir:</b><br/>
                 <span style={{whiteSpace:'pre-line'}}>{mensagemLojista}</span>
               </div>
