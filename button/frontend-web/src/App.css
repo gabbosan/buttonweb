@@ -51,13 +51,6 @@
   --login-fundo: #0f172a;
   --login-botao: #2563eb;
   --login-borda-campo: #d1d5db;
-
-  /* Sombras */
-  --sombra-container: 0 4px 24px rgba(0,0,0,0.08);
-  --sombra-padrao: 0 2px 8px rgba(0, 0, 0, 0.308);
-  --sombra-card: 0 3px 12px rgba(0, 0, 0, 0.18);
-  --sombra-notificacao: 0 4px 16px rgba(0,0,0,0.25);
-  --sombra-login: 0 10px 25px rgba(0,0,0,0.18);
 }
 
 * {
@@ -79,7 +72,7 @@ body.receber {
   margin: 40px auto;
   background: var(--fundo-pedir);
   border-radius: 10px;
-  box-shadow: var(--sombra-container);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
   display: flex;
   flex-direction: column;
 }
@@ -91,7 +84,7 @@ body.receber {
   padding: 20px 0 10px 0;
   border-radius: 10px 10px 0 0;
   text-align: center;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
   color: var(--branco);
 }
 .receber-header {
@@ -162,7 +155,7 @@ body.receber {
   background: var(--gradiente-receber);
   color: var(--branco);
   font-weight: bold;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 /* Recebidas à esquerda (comprador enviou) */
 .receber-messages .message.fornecedor.chat-bolha-wrap {
@@ -172,7 +165,7 @@ body.receber {
   background: var(--gradiente-pedir);
   color: var(--branco);
   font-weight: bold;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 
 /* Cores de fundo (apenas visual, sem mexer em largura) */
@@ -180,13 +173,13 @@ body.receber {
   background: var(--gradiente-receber);
   color: var(--branco);
   font-weight: bold;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .pedir-messages .message.user.chat-bolha-wrap {
   background: var(--gradiente-pedir);
   color: var(--branco);
   font-weight: bold;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 
 /* ===== Banners e Outros Elementos ===== */
@@ -199,7 +192,7 @@ body.receber {
   padding: 14px 12px;
   border-radius: 8px;
   margin-bottom: 14px;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .banner-laranja {
   background: var(--gradiente-pedir);
@@ -219,7 +212,7 @@ body.receber {
   border-radius: 10px;
   padding: 10px;
   margin-bottom: 22px;
-  box-shadow: var(--sombra-card);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
 }
 .pedido-chat {
   display: flex;
@@ -253,7 +246,7 @@ body.receber {
   border-radius: 8px;
   padding: 14px 16px;
   margin-bottom: 18px;
-  box-shadow: var(--sombra-card);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
   border: 1px solid var(--borda-suave);
 }
 .quadro-prontas {
@@ -365,8 +358,8 @@ body.receber {
 .receber-composer {
   flex-shrink: 0;
   padding: 12px 20px;
-  background: var(--fundo-composer);
-  border-top: 1px solid var(--borda-composer);
+  background: #66787829;
+  border-top: 1px solid #02020221;
   border-radius: 0 0 10px 10px;
 }
 
@@ -397,30 +390,30 @@ body.receber {
 .radio-custom {
   width: 18px;
   height: 18px;
-  border: 2px solid var(--pedir-inicio);
+  border: 2px solid #ff0000;
   border-radius: 50%;
   margin-right: 5px;
   display: inline-block;
   position: relative;
-  background: var(--branco);
+  background: #fff;
   transition: border-color 0.2s, background 0.2s;
 }
 .radio-label input[type="radio"]:checked + .radio-custom {
-  background: var(--gradiente-pedir);
-  border-color: var(--pedir-fim);
+  background: linear-gradient(135deg, #ff0000 0%, #ffe600 100%);
+  border-color: #ffe600;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .receber-container.receber .radio-custom {
-  border: 2px solid var(--borda-radio-receber);
+  border: 2px solid #a1b7ce;
 }
 .receber-container.receber .radio-label input[type="radio"]:checked + .radio-custom {
-  background: var(--gradiente-receber);
-  border-color: var(--receber-fim);
+  background: linear-gradient(135deg, #003366 0%, #00cfff 100%);
+  border-color: #00cfff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .enviar-btn {
-  background: var(--gradiente-pedir);
-  color: var(--branco);
+  background: linear-gradient(135deg, #ff0000 0%, #ffe600 100%);
+  color: #fff;
   border: none;
   border-radius: 6px;
   padding: 10px 24px;
@@ -432,19 +425,19 @@ body.receber {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .enviar-btn:hover {
-  background: var(--gradiente-pedir-invertido);
-  color: var(--branco);
+  background: linear-gradient(135deg, #ffe600 0%, #ff0000 100%);
+  color: #fff;
 }
 .enviar-btn:disabled {
-  background: var(--desabilitado-fundo) !important;
-  color: var(--desabilitado-texto) !important;
+  background: #ccc !important;
+  color: #666 !important;
   cursor: not-allowed !important;
   box-shadow: none !important;
   opacity: 1;
 }
 .receber-btn {
-  background: var(--gradiente-receber);
-  color: var(--branco);
+  background: linear-gradient(135deg, #003366 0%, #00cfff 100%);
+  color: #fff;
   border: none;
   border-radius: 6px;
   padding: 10px 24px;
@@ -456,8 +449,8 @@ body.receber {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .receber-btn:hover {
-  background: var(--gradiente-receber-invertido);
-  color: var(--branco);
+  background: linear-gradient(135deg, #00cfff 0%, #003366 100%);
+  color: #fff;
 }
 @media (max-width: 600px) {
   .receber-container,
