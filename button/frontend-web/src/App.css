@@ -365,7 +365,7 @@ body.receber {
 .receber-composer {
   flex-shrink: 0;
   padding: 12px 20px;
-  background: var(--gradiente-pedir-invertido);
+  background: var(--fundo-composer);
   border-top: 1px solid var(--borda-composer);
   border-radius: 0 0 10px 10px;
 }
