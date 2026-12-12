@@ -25,39 +25,39 @@
 
   /* Superfícies */
   --branco: #fff;
-  --fundo-pedir: #ffffffaf;
-  --fundo-receber: #ffffffaf;
+  --fundo-pedir: #fffbe6;
+  --fundo-receber: #eaf6ff;
   --fundo-mensagem-bot: #f7f7f7;
-  --fundo-composer: #a2bbbc36;
-  --fundo-campo-transparente: rgba(255, 255, 255, 0.168);
+  --fundo-composer: #66787829;
+  --fundo-campo-transparente: rgba(255, 255, 255, 0.12);
 
   /* Textos */
   --texto: #222;
   --texto-secundario: #666;
-  --texto-placeholder: rgba(1, 1, 1, 0.441);
+  --texto-placeholder: rgba(1, 1, 1, 0.35);
 
   /* Bordas */
   --borda: #ddd;
   --borda-suave: #eee;
   --borda-quadro-prontas: #cfe8f7;
   --borda-radio-receber: #a1b7ce;
-  --borda-composer: #02020244;
+  --borda-composer: #02020221;
 
   /* Desabilitado */
   --desabilitado-fundo: #ccc;
   --desabilitado-texto: #666;
 
   /* Tela de acesso do fornecedor */
-  --login-fundo: #02020244;
+  --login-fundo: #0f172a;
   --login-botao: #2563eb;
   --login-borda-campo: #d1d5db;
 
   /* Sombras */
-  --sombra-container: 0 4px 24px rgba(0,0,0,0.604);
-  --sombra-padrao: 0 2px 8px rgba(0, 0, 0, 0.604);
-  --sombra-card: 0 3px 12px rgba(0, 0, 0, 0.604);
-  --sombra-notificacao: 0 4px 16px rgba(0,0,0,0.604);
-  --sombra-login: 0 10px 25px rgba(0, 0, 0, 0.604);
+  --sombra-container: 0 4px 24px rgba(0,0,0,0.08);
+  --sombra-padrao: 0 2px 8px rgba(0, 0, 0, 0.308);
+  --sombra-card: 0 3px 12px rgba(0, 0, 0, 0.18);
+  --sombra-notificacao: 0 4px 16px rgba(0,0,0,0.25);
+  --sombra-login: 0 10px 25px rgba(0,0,0,0.18);
 }
 
 * {
@@ -305,7 +305,7 @@ body.receber {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--gradiente-receber);
+  color: var(--branco);
   font-size: 17px;
   line-height: 1;
   cursor: pointer;
@@ -316,11 +316,11 @@ body.receber {
 }
 .send-arrow-btn.laranja {
   background: var(--gradiente-pedir);
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .send-arrow-btn.azul {
   background: var(--gradiente-receber);
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .send-arrow-btn:disabled {
   opacity: 0.45;
@@ -354,7 +354,7 @@ body.receber {
   padding: 8px 10px;
   border: 1px solid var(--borda);
   caret-color: var(--texto) !important;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .composer-input:-webkit-autofill,
 .composer-input:-webkit-autofill:hover,
@@ -408,7 +408,7 @@ body.receber {
 .radio-label input[type="radio"]:checked + .radio-custom {
   background: var(--gradiente-pedir);
   border-color: var(--pedir-fim);
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .receber-container.receber .radio-custom {
   border: 2px solid var(--borda-radio-receber);
@@ -416,7 +416,7 @@ body.receber {
 .receber-container.receber .radio-label input[type="radio"]:checked + .radio-custom {
   background: var(--gradiente-receber);
   border-color: var(--receber-fim);
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .enviar-btn {
   background: var(--gradiente-pedir);
@@ -429,7 +429,7 @@ body.receber {
   margin-top: 10px;
   transition: background 0.2s;
   font-weight: bold;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .enviar-btn:hover {
   background: var(--gradiente-pedir-invertido);
@@ -453,7 +453,7 @@ body.receber {
   margin-top: 10px;
   transition: background 0.2s;
   font-weight: bold;
-  box-shadow: var(--sombra-padrao);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.308);
 }
 .receber-btn:hover {
   background: var(--gradiente-receber-invertido);
